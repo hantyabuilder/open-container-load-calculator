@@ -1,0 +1,6 @@
+{
+  "name": "open-container-load-calculator",
+  "description": "3D container load calculator and multi-SKU cargo packing optimizer with step-by-step loading sequences, fleet cost comparison, and PDF stuffing reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

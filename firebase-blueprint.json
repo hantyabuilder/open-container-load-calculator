@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and RBAC role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "role": { "type": "string", "enum": ["ADMIN", "LOAD_PLANNER", "FINANCE"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "displayName", "createdAt", "updatedAt"]
+    },
+    "LoadPlan": {
+      "title": "LoadPlan",
+      "description": "Saved multi-SKU container load plan with calculated metrics and freight estimate.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "shareCode": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "originPort": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "destinationPort": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "containerCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "skus": { "type": "array" },
+        "totalCbm": { "type": "number" },
+        "totalWeightKg": { "type": "number" },
+        "containerCount": { "type": "number" },
+        "volumeUtilizationPct": { "type": "number" },
+        "estimatedCostUsd": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerEmail": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "shareCode",
+        "title",
+        "originPort",
+        "destinationPort",
+        "containerCode",
+        "skus",
+        "totalCbm",
+        "totalWeightKg",
+        "containerCount",
+        "volumeUtilizationPct",
+        "estimatedCostUsd",
+        "ownerId",
+        "ownerEmail",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SharedLoadPlan": {
+      "title": "SharedLoadPlan",
+      "description": "Rate-redacted, PII-free public 3D stuffing plan snapshot keyed by shareCode.",
+      "type": "object",
+      "properties": {
+        "shareCode": { "type": "string", "minLength": 4, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "originPort": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "destinationPort": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "containerCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "skus": { "type": "array" },
+        "totalCbm": { "type": "number" },
+        "totalWeightKg": { "type": "number" },
+        "containerCount": { "type": "number" },
+        "volumeUtilizationPct": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "shareCode",
+        "title",
+        "originPort",
+        "destinationPort",
+        "containerCode",
+        "skus",
+        "totalCbm",
+        "totalWeightKg",
+        "containerCount",
+        "volumeUtilizationPct",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable append-only audit log entry for load plan changes and exports.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "action": { "type": "string", "enum": ["CREATED", "UPDATED", "OPTIMIZED", "EXPORTED_PDF", "EXPORTED_CSV", "SHARED"] },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorEmail": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "actorRole": { "type": "string", "enum": ["ADMIN", "LOAD_PLANNER", "FINANCE"] },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "planId", "planTitle", "action", "actorUid", "actorEmail", "actorRole", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and RBAC role assignments"
+    },
+    "/load_plans/{planId}": {
+      "schema": { "$ref": "#/entities/LoadPlan" },
+      "description": "Private authenticated load plans with full cost metadata"
+    },
+    "/shared_plans/{shareCode}": {
+      "schema": { "$ref": "#/entities/SharedLoadPlan" },
+      "description": "Publicly readable, freight-rate-redacted 3D stuffing snapshots"
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable audit trail for all load plan mutations and exports"
+    }
+  }
+}
